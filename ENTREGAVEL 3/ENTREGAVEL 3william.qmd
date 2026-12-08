@@ -50,7 +50,7 @@ Anteriormente, vimos que `pnad` pertence à classe `svyrep.design`: ele contém 
 
 Nesta parte, utilizaremos o pacote `survey`, especializado na análise de pesquisas amostrais complexas. Também precisaremos garantir que a variável `CO1e` foi incluída na importação.
 
-**Vamos colocar em prática!** O bloco abaixo reaproveita `pnad` quando ele já está disponível, contém o desenho amostral e possui as variáveis necessárias. Caso contrário, importa os mesmos microdados do Entregável 1, agora especificando o fator de deflação. Isso também permite executar este arquivo `.qmd` separadamente dos arquivos dos colegas.
+**Vamos colocar em prática!** O bloco abaixo reaproveita `pnad` quando ele já está disponível, contém o desenho amostral e possui as variáveis necessárias. Caso contrário, importa os mesmos microdados do Entregável 1, agora especificando o fator de deflação. 
 
 ```{r}
 #| label: preparar-pnad-com-deflator
