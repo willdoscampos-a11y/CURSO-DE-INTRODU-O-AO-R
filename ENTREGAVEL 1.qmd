@@ -67,7 +67,7 @@ ano <- 2024
 entrevista <- 1
 ```
 
-Neste exemplo, utilizaremos a **PNAD Contínua anual de 2024, quarta entrevista**. Para consultar outro período, modifique esses dois valores.
+Neste exemplo, utilizaremos a **PNAD Contínua anual de 2024,  entrevista**. Para consultar outro período, modifique esses dois valores.
 
 A modalidade anual permite trabalhar com informações sobre rendimentos provenientes do trabalho e de outras fontes, necessárias à nossa pesquisa.
 
