@@ -1,0 +1,60 @@
+﻿dimensao,grupo,categoria,indicador,valor
+Sexo,Rendimento domiciliar total,Responsável homem,Rendimento médio real,6349.562
+Sexo,Rendimento domiciliar total,Responsável mulher,Rendimento médio real,5054.871
+Sexo,Rendimento domiciliar per capita,Responsável homem,Rendimento médio real,2705.459
+Sexo,Rendimento domiciliar per capita,Responsável mulher,Rendimento médio real,2071.997
+Escolaridade,Até 8 anos,Homem,Rendimento domiciliar total real,3414.77
+Escolaridade,Até 8 anos,Homem,Rendimento domiciliar per capita real,1498.48
+Escolaridade,Até 8 anos,Mulher,Rendimento domiciliar total real,2975.66
+Escolaridade,Até 8 anos,Mulher,Rendimento domiciliar per capita real,1264.12
+Escolaridade,9 a 11 anos,Homem,Rendimento domiciliar total real,4277.51
+Escolaridade,9 a 11 anos,Homem,Rendimento domiciliar per capita real,1793.65
+Escolaridade,9 a 11 anos,Mulher,Rendimento domiciliar total real,3411.26
+Escolaridade,9 a 11 anos,Mulher,Rendimento domiciliar per capita real,1285.71
+Escolaridade,12 anos ou mais,Homem,Rendimento domiciliar total real,8627.42
+Escolaridade,12 anos ou mais,Homem,Rendimento domiciliar per capita real,3656.2
+Escolaridade,12 anos ou mais,Mulher,Rendimento domiciliar total real,6599.57
+Escolaridade,12 anos ou mais,Mulher,Rendimento domiciliar per capita real,2704.7
+Faixa etária,Até 29 anos,Homem,Rendimento domiciliar total real,4756.31
+Faixa etária,Até 29 anos,Homem,Rendimento domiciliar per capita real,2326.41
+Faixa etária,Até 29 anos,Mulher,Rendimento domiciliar total real,3842.1
+Faixa etária,Até 29 anos,Mulher,Rendimento domiciliar per capita real,1599.61
+Faixa etária,30 a 44 anos,Homem,Rendimento domiciliar total real,6589.25
+Faixa etária,30 a 44 anos,Homem,Rendimento domiciliar per capita real,2754.02
+Faixa etária,30 a 44 anos,Mulher,Rendimento domiciliar total real,5365.89
+Faixa etária,30 a 44 anos,Mulher,Rendimento domiciliar per capita real,1884.11
+Faixa etária,45 a 59 anos,Homem,Rendimento domiciliar total real,6852.53
+Faixa etária,45 a 59 anos,Homem,Rendimento domiciliar per capita real,2654.85
+Faixa etária,45 a 59 anos,Mulher,Rendimento domiciliar total real,5517.74
+Faixa etária,45 a 59 anos,Mulher,Rendimento domiciliar per capita real,2126.19
+Faixa etária,60 anos ou mais,Homem,Rendimento domiciliar total real,6280.05
+Faixa etária,60 anos ou mais,Homem,Rendimento domiciliar per capita real,2894.47
+Faixa etária,60 anos ou mais,Mulher,Rendimento domiciliar total real,4849.05
+Faixa etária,60 anos ou mais,Mulher,Rendimento domiciliar per capita real,2468.13
+UF,Distrito Federal,Total,Rendimento domiciliar per capita real,3827.17
+UF,São Paulo,Total,Rendimento domiciliar per capita real,3025.23
+UF,Santa Catarina,Total,Rendimento domiciliar per capita real,2949.07
+UF,Rio Grande do Sul,Total,Rendimento domiciliar per capita real,2914.25
+UF,Rio de Janeiro,Total,Rendimento domiciliar per capita real,2832.47
+UF,Paraná,Total,Rendimento domiciliar per capita real,2771.05
+UF,Mato Grosso,Total,Rendimento domiciliar per capita real,2638.14
+UF,Mato Grosso do Sul,Total,Rendimento domiciliar per capita real,2508.67
+UF,Espírito Santo,Total,Rendimento domiciliar per capita real,2397.55
+UF,Goiás,Total,Rendimento domiciliar per capita real,2385.26
+UF,Minas Gerais,Total,Rendimento domiciliar per capita real,2296.29
+UF,Tocantins,Total,Rendimento domiciliar per capita real,2008.05
+UF,Roraima,Total,Rendimento domiciliar per capita real,1981.6
+UF,Rondônia,Total,Rendimento domiciliar per capita real,1939.8
+UF,Amapá,Total,Rendimento domiciliar per capita real,1826.91
+UF,Rio Grande do Norte,Total,Rendimento domiciliar per capita real,1812.89
+UF,Pernambuco,Total,Rendimento domiciliar per capita real,1651.15
+UF,Sergipe,Total,Rendimento domiciliar per capita real,1642.98
+UF,Paraíba,Total,Rendimento domiciliar per capita real,1609.11
+UF,Pará,Total,Rendimento domiciliar per capita real,1599.47
+UF,Piauí,Total,Rendimento domiciliar per capita real,1588.12
+UF,Alagoas,Total,Rendimento domiciliar per capita real,1579.27
+UF,Bahia,Total,Rendimento domiciliar per capita real,1535.79
+UF,Acre,Total,Rendimento domiciliar per capita real,1510.99
+UF,Amazonas,Total,Rendimento domiciliar per capita real,1503.06
+UF,Ceará,Total,Rendimento domiciliar per capita real,1371.08
+UF,Maranhão,Total,Rendimento domiciliar per capita real,1260.83

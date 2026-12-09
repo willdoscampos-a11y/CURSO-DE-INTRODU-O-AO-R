@@ -1,0 +1,334 @@
+---
+title: "Entregável 5 — Gráficos e relatório final"
+subtitle: "Diferenças de rendimento domiciliar na PNAD Contínua 2024"
+lang: pt-BR
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    pdf-engine: xelatex
+    geometry:
+      - top=2.5cm
+      - bottom=2.5cm
+      - left=2.5cm
+      - right=2.5cm
+    fig-pos: "H"
+    fig-width: 8
+    fig-height: 5
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+---
+
+# Apresentação
+
+Este relatório encerra a análise dos rendimentos domiciliares desenvolvida nos Entregáveis 1 a 4. O objetivo é reunir os resultados em representações gráficas e apresentar uma interpretação econômica das diferenças observadas entre domicílios com responsáveis homens e mulheres, considerando também escolaridade, faixa etária e localização geográfica.
+
+A análise utiliza a **PNAD Contínua anual de 2024, primeira entrevista**. Os rendimentos estão expressos em reais a preços médios de 2024, conforme o deflacionamento realizado nas etapas anteriores. A unidade de análise é o domicílio, representado pela pessoa identificada como responsável na pesquisa. Assim, sexo, escolaridade e idade caracterizam a pessoa responsável, enquanto os indicadores de rendimento se referem ao domicílio.
+
+## Origem dos resultados e procedimento
+
+Os valores utilizados nos gráficos e nas tabelas a seguir são as estimativas ponderadas calculadas com o pacote `survey` e apresentadas nas tabelas dos capítulos 18 e 20 do e-book, correspondentes às seções 4.3, 4.4 e 4.5 do Entregável 4. O Entregável 5 organiza e interpreta esses resultados; não substitui os cálculos amostrais originais nem recalcula médias a partir de uma tabela sem pesos.
+
+Essa distinção é importante: a PNAD Contínua utiliza um plano amostral complexo. Por isso, as médias reportadas no Entregável 4 foram estimadas com o desenho amostral, e não por médias aritméticas simples dos registros. Os gráficos deste relatório reproduzem essas estimativas já calculadas.
+
+**Indicadores utilizados:**
+
+- **Rendimento domiciliar total real:** rendimento total do domicílio, deflacionado pelo fator `CO1e`.
+- **Rendimento domiciliar per capita real:** rendimento domiciliar por pessoa, conforme a definição do IBGE, também deflacionado pelo fator `CO1e`.
+
+O rendimento per capita é o indicador central para comparar condições econômicas entre domicílios de tamanhos diferentes. Os dois indicadores, contudo, são apresentados porque respondem a perguntas distintas: o primeiro expressa o volume total de rendimento do domicílio; o segundo considera esse rendimento em relação ao número de moradores.
+
+# Resultados
+
+## Diferenças segundo o sexo da pessoa responsável
+
+A Tabela 1 reproduz as médias estimadas na seção 4.3 do Entregável 4. A diferença foi calculada como a média dos domicílios com responsável mulher menos a média dos domicílios com responsável homem. O percentual utiliza a média do grupo com responsável homem como referência.
+
+```{r}
+#| label: dados-gerais
+#| include: false
+
+pacotes <- c("ggplot2", "dplyr", "tidyr", "knitr", "scales")
+faltantes <- pacotes[!vapply(pacotes, requireNamespace, logical(1), quietly = TRUE)]
+if (length(faltantes) > 0) {
+  stop("Instale os pacotes necessários com install.packages(c(",
+       paste(sprintf("\"%s\"", faltantes), collapse = ", "), ")).")
+}
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(scales)
+
+resultados_gerais <- data.frame(
+  Indicador = c("Rendimento domiciliar total", "Rendimento domiciliar per capita"),
+  Homem = c(6349.562, 2705.459),
+  Mulher = c(5054.871, 2071.997),
+  SE_homem = c(68.09092, 31.20010),
+  SE_mulher = c(50.74231, 20.17270)
+) |>
+  mutate(
+    Diferenca = Mulher - Homem,
+    Diferenca_percentual = 100 * Diferenca / Homem
+  )
+
+escolaridade <- data.frame(
+  Escolaridade = rep(c("Até 8 anos", "9 a 11 anos", "12 anos ou mais"), each = 2),
+  Responsavel = rep(c("Homem", "Mulher"), times = 3),
+  Rendimento_domiciliar = c(3414.77, 2975.66, 4277.51, 3411.26, 8627.42, 6599.57),
+  Rendimento_per_capita = c(1498.48, 1264.12, 1793.65, 1285.71, 3656.20, 2704.70)
+) |>
+  mutate(Escolaridade = factor(Escolaridade,
+    levels = c("Até 8 anos", "9 a 11 anos", "12 anos ou mais"), ordered = TRUE))
+
+faixa_etaria <- data.frame(
+  Faixa_etaria = rep(c("Até 29 anos", "30 a 44 anos", "45 a 59 anos", "60 anos ou mais"), each = 2),
+  Responsavel = rep(c("Homem", "Mulher"), times = 4),
+  Rendimento_domiciliar = c(4756.31, 3842.10, 6589.25, 5365.89,
+                            6852.53, 5517.74, 6280.05, 4849.05),
+  Rendimento_per_capita = c(2326.41, 1599.61, 2754.02, 1884.11,
+                            2654.85, 2126.19, 2894.47, 2468.13)
+) |>
+  mutate(Faixa_etaria = factor(Faixa_etaria,
+    levels = c("Até 29 anos", "30 a 44 anos", "45 a 59 anos", "60 anos ou mais"),
+    ordered = TRUE))
+
+uf <- data.frame(
+  UF = c("Distrito Federal", "São Paulo", "Santa Catarina", "Rio Grande do Sul",
+         "Rio de Janeiro", "Paraná", "Mato Grosso", "Mato Grosso do Sul",
+         "Espírito Santo", "Goiás", "Minas Gerais", "Tocantins", "Roraima",
+         "Rondônia", "Amapá", "Rio Grande do Norte", "Pernambuco", "Sergipe",
+         "Paraíba", "Pará", "Piauí", "Alagoas", "Bahia", "Acre", "Amazonas",
+         "Ceará", "Maranhão"),
+  Rendimento_per_capita = c(3827.17, 3025.23, 2949.07, 2914.25, 2832.47,
+                            2771.05, 2638.14, 2508.67, 2397.55, 2385.26,
+                            2296.29, 2008.05, 1981.60, 1939.80, 1826.91,
+                            1812.89, 1651.15, 1642.98, 1609.11, 1599.47,
+                            1588.12, 1579.27, 1535.79, 1510.99, 1503.06,
+                            1371.08, 1260.83)
+  ) |>
+  arrange(desc(Rendimento_per_capita))
+
+formato_reais <- function(x) {
+  scales::label_number(prefix = "R$ ", big.mark = ".", decimal.mark = ",", accuracy = 0.01)(x)
+}
+```
+
+```{r}
+#| label: tabela-geral
+#| tbl-cap: "Rendimento domiciliar médio por sexo da pessoa responsável — valores reais a preços médios de 2024."
+knitr::kable(
+  resultados_gerais |>
+    transmute(
+      Indicador,
+      `Responsável homem (R$)` = Homem,
+      `Responsável mulher (R$)` = Mulher,
+      `Diferença (R$)` = Diferenca,
+      `Diferença (%)` = Diferenca_percentual
+    ),
+  digits = 2,
+  format.args = list(big.mark = ".", decimal.mark = ",")
+)
+```
+
+A média do rendimento domiciliar total dos domicílios com responsáveis homens foi de **R$ 6.349,56**, enquanto a média dos domicílios com responsáveis mulheres foi de **R$ 5.054,87**. A diferença corresponde a **R$ 1.294,69**, ou **20,39%** da média do primeiro grupo.
+
+Quando se considera o rendimento domiciliar per capita, a média foi de **R$ 2.705,46** para domicílios com responsáveis homens e **R$ 2.072,00** para domicílios com responsáveis mulheres. A diferença é de **R$ 633,46**, equivalente a **23,41%** da média dos domicílios com responsáveis homens. Portanto, a diferença percentual observada é maior no indicador per capita do que no rendimento total. Isso reforça a importância de considerar o tamanho do domicílio na análise, mas não permite atribuir a diferença exclusivamente à composição familiar.
+
+```{r}
+#| label: grafico-geral
+#| fig-cap: "Rendimentos domiciliares médios por sexo da pessoa responsável."
+#| fig-width: 8
+#| fig-height: 5
+
+plot_geral <- resultados_gerais |>
+  select(Indicador, Homem, Mulher) |>
+  pivot_longer(cols = c(Homem, Mulher), names_to = "Responsavel", values_to = "Rendimento") |>
+  mutate(Responsavel = factor(Responsavel, levels = c("Homem", "Mulher")))
+
+ggplot(plot_geral, aes(x = Responsavel, y = Rendimento, fill = Responsavel)) +
+  geom_col(width = 0.62, show.legend = FALSE) +
+  geom_text(aes(label = formato_reais(Rendimento)), vjust = -0.45, size = 3.3) +
+  facet_wrap(~Indicador, scales = "free_y") +
+  scale_y_continuous(labels = label_number(big.mark = ".", decimal.mark = ","),
+                     expand = expansion(mult = c(0, 0.16))) +
+  labs(title = "Rendimento domiciliar por sexo da pessoa responsável",
+       subtitle = "PNAD Contínua 2024 — valores reais em R$",
+       x = "Sexo da pessoa responsável", y = "Rendimento médio (R$)") +
+  theme_minimal(base_size = 11) +
+  theme(strip.text = element_text(face = "bold"),
+        axis.text.x = element_text(angle = 0, hjust = 0.5))
+```
+
+O Gráfico 1 mostra que a diferença entre os grupos aparece tanto no rendimento total quanto no rendimento per capita. A visualização não demonstra que o sexo da pessoa responsável provoque a diferença; ela descreve uma associação entre grupos de domicílios definidos pela característica registrada na PNAD.
+
+## Rendimento segundo sexo e escolaridade
+
+A Tabela 2 apresenta as médias por combinação de sexo da pessoa responsável e faixa de anos de estudo. As categorias de escolaridade utilizadas no Entregável 4 foram: até 8 anos, de 9 a 11 anos e 12 anos ou mais. Esses intervalos agregam anos de estudo e não devem ser confundidos automaticamente com etapas escolares concluídas.
+
+```{r}
+#| label: tabela-escolaridade
+#| tbl-cap: "Rendimento domiciliar per capita médio por sexo e escolaridade da pessoa responsável."
+knitr::kable(
+  escolaridade |>
+    select(Responsavel, Escolaridade, Rendimento_per_capita) |>
+    arrange(Escolaridade, Responsavel) |>
+    rename(`Pessoa responsável` = Responsavel,
+           `Faixa de escolaridade` = Escolaridade,
+           `Renda per capita média (R$)` = Rendimento_per_capita),
+  digits = 2,
+  format.args = list(big.mark = ".", decimal.mark = ",")
+)
+```
+
+```{r}
+#| label: grafico-escolaridade
+#| fig-cap: "Rendimento domiciliar per capita médio por sexo e faixa de escolaridade da pessoa responsável."
+#| fig-width: 8
+#| fig-height: 5
+
+ggplot(escolaridade, aes(x = Escolaridade, y = Rendimento_per_capita, fill = Responsavel)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.68) +
+  geom_text(aes(label = scales::number(Rendimento_per_capita, big.mark = ".", decimal.mark = ",", accuracy = 1)),
+            position = position_dodge(width = 0.78), vjust = -0.4, size = 2.8) +
+  scale_y_continuous(labels = label_number(prefix = "R$ ", big.mark = ".", decimal.mark = ","),
+                     expand = expansion(mult = c(0, 0.18))) +
+  labs(title = "Renda per capita e escolaridade",
+       subtitle = "Comparação entre domicílios com responsáveis homens e mulheres",
+       x = "Escolaridade da pessoa responsável", y = "Rendimento médio (R$)",
+       fill = "Pessoa responsável") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+```
+
+As médias per capita aumentam conforme a faixa de escolaridade tanto entre domicílios com responsáveis homens quanto entre aqueles com responsáveis mulheres. Em todas as faixas, a média do grupo com responsável homem é superior. A maior diferença absoluta aparece na faixa de 12 anos ou mais: **R$ 951,50**. Em termos relativos, a diferença mais elevada ocorre na faixa de 9 a 11 anos, na qual a média dos domicílios com responsáveis mulheres é aproximadamente **28,32%** inferior à do grupo com responsáveis homens.
+
+O padrão é compatível com uma associação positiva entre escolaridade da pessoa responsável e rendimento domiciliar. Entretanto, a comparação não isola o efeito da escolaridade: ocupação, experiência, setor de atividade, região e características dos demais moradores também podem estar relacionados aos rendimentos.
+
+## Rendimento segundo sexo e faixa etária
+
+A Tabela 3 e o Gráfico 3 repetem a comparação anterior considerando as faixas etárias já adotadas no Entregável 3: até 29 anos, 30 a 44 anos, 45 a 59 anos e 60 anos ou mais.
+
+```{r}
+#| label: tabela-idade
+#| tbl-cap: "Rendimento domiciliar per capita médio por sexo e faixa etária da pessoa responsável."
+knitr::kable(
+  faixa_etaria |>
+    select(Responsavel, Faixa_etaria, Rendimento_per_capita) |>
+    arrange(Faixa_etaria, Responsavel) |>
+    rename(`Pessoa responsável` = Responsavel,
+           `Faixa etária` = Faixa_etaria,
+           `Renda per capita média (R$)` = Rendimento_per_capita),
+  digits = 2,
+  format.args = list(big.mark = ".", decimal.mark = ",")
+)
+```
+
+```{r}
+#| label: grafico-idade
+#| fig-cap: "Rendimento domiciliar per capita médio por sexo e faixa etária da pessoa responsável."
+#| fig-width: 8
+#| fig-height: 5
+
+ggplot(faixa_etaria, aes(x = Faixa_etaria, y = Rendimento_per_capita, fill = Responsavel)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.68) +
+  geom_text(aes(label = scales::number(Rendimento_per_capita, big.mark = ".", decimal.mark = ",", accuracy = 1)),
+            position = position_dodge(width = 0.78), vjust = -0.4, size = 2.7) +
+  scale_y_continuous(labels = label_number(prefix = "R$ ", big.mark = ".", decimal.mark = ","),
+                     expand = expansion(mult = c(0, 0.18))) +
+  labs(title = "Renda per capita e faixa etária",
+       subtitle = "Comparação entre domicílios com responsáveis homens e mulheres",
+       x = "Faixa etária da pessoa responsável", y = "Rendimento médio (R$)",
+       fill = "Pessoa responsável") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+```
+
+A média per capita do grupo com responsável homem é superior em todas as faixas etárias. A maior diferença absoluta aparece entre 30 e 44 anos (**R$ 869,91**), enquanto a maior diferença relativa também ocorre nessa faixa (**31,59%**). A diferença relativa diminui nas faixas de 45 a 59 anos e de 60 anos ou mais.
+
+Entre domicílios com responsáveis mulheres, a média per capita cresce nas faixas etárias apresentadas. Entre domicílios com responsáveis homens, o valor é maior no grupo de 60 anos ou mais, embora haja uma pequena redução entre 30 a 44 e 45 a 59 anos. Esses padrões podem refletir diferenças de ciclo de vida, participação no mercado de trabalho, aposentadoria, composição familiar e outras características não isoladas nesta análise. Como os dados são transversais, não representam a evolução da renda das mesmas pessoas ao longo do tempo.
+
+## Diferenças entre Unidades da Federação
+
+A Tabela 4 e o Gráfico 4 organizam as estimativas de rendimento domiciliar per capita médio por Unidade da Federação. A comparação permite observar a dimensão territorial das desigualdades de rendimento.
+
+```{r}
+#| label: tabela-uf
+#| tbl-cap: "Rendimento domiciliar per capita médio por Unidade da Federação."
+knitr::kable(
+  uf |>
+    rename(`Unidade da Federação` = UF,
+           `Rendimento per capita médio (R$)` = Rendimento_per_capita),
+  digits = 2,
+  format.args = list(big.mark = ".", decimal.mark = ",")
+)
+```
+
+```{r}
+#| label: grafico-uf
+#| fig-cap: "Rendimento domiciliar per capita médio por Unidade da Federação, em ordem decrescente."
+#| fig-width: 8
+#| fig-height: 8.5
+
+uf_plot <- uf |>
+  mutate(UF = factor(UF, levels = rev(UF)))
+
+ggplot(uf_plot, aes(x = UF, y = Rendimento_per_capita)) +
+  geom_col(width = 0.72) +
+  coord_flip() +
+  scale_y_continuous(labels = label_number(prefix = "R$ ", big.mark = ".", decimal.mark = ","),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Rendimento domiciliar per capita por UF",
+       subtitle = "PNAD Contínua 2024 — valores reais em R$",
+       x = NULL, y = "Rendimento médio (R$)") +
+  theme_minimal(base_size = 9.5)
+```
+
+O Distrito Federal apresenta a maior média de rendimento domiciliar per capita (**R$ 3.827,17**), seguido por São Paulo (**R$ 3.025,23**) e Santa Catarina (**R$ 2.949,07**). O menor valor da tabela é o do Maranhão (**R$ 1.260,83**), seguido pelo Ceará (**R$ 1.371,08**). A média do Distrito Federal é aproximadamente **3,04 vezes** a média do Maranhão.
+
+As diferenças entre UFs são consistentes com a existência de heterogeneidade territorial no rendimento domiciliar. Elas podem estar associadas à estrutura produtiva, à composição setorial do emprego, à formalização, aos níveis de produtividade, ao custo de vida e à distribuição de oportunidades. O gráfico, por si só, não identifica a contribuição de cada mecanismo. Além disso, a média estadual não representa todos os domicílios daquela unidade federativa e pode ocultar desigualdades internas importantes.
+
+# Síntese integrada dos resultados
+
+Os resultados apresentados permitem destacar quatro evidências descritivas:
+
+1. **Diferença por sexo da pessoa responsável:** os domicílios com responsáveis homens apresentam médias de rendimento total e per capita superiores às dos domicílios com responsáveis mulheres. A diferença relativa é de 20,39% no rendimento total e de 23,41% no rendimento per capita.
+2. **Escolaridade:** as médias per capita aumentam nas faixas mais elevadas de anos de estudo para ambos os grupos. Mesmo dentro de cada faixa de escolaridade, permanece uma diferença entre os grupos definidos pelo sexo da pessoa responsável.
+3. **Idade:** a diferença entre os grupos também aparece em todas as faixas etárias, mas sua magnitude varia. O maior diferencial per capita, absoluto e relativo, aparece entre 30 e 44 anos.
+4. **Localização:** existem diferenças relevantes entre as UFs. Distrito Federal e São Paulo estão entre as maiores médias, enquanto Maranhão e Ceará estão entre as menores.
+
+Esses resultados sugerem que as diferenças de rendimento não devem ser analisadas por uma única característica isolada. A escolaridade, a idade e a localização territorial ajudam a descrever a heterogeneidade dos grupos. Ainda assim, a análise não controla simultaneamente por todas essas dimensões, nem por características do mercado de trabalho ou da composição domiciliar.
+
+# Limitações da análise
+
+A interpretação dos resultados deve observar os seguintes limites:
+
+- **Associação não é causalidade:** as diferenças entre os grupos não demonstram que o sexo da pessoa responsável, a escolaridade ou a idade causem, isoladamente, os valores de rendimento observados.
+- **Renda domiciliar não é salário individual:** o indicador agrega os rendimentos domiciliares considerados pela definição do IBGE. Não corresponde exclusivamente ao rendimento do responsável.
+- **Médias não descrevem toda a distribuição:** uma média mais alta não significa que todos os domicílios de um grupo tenham renda maior. A distribuição pode ser assimétrica e conter desigualdade interna.
+- **Precisão estatística:** os erros-padrão foram reportados na comparação geral por sexo no Entregável 4. As tabelas de escolaridade, idade e UF aqui reproduzidas não apresentam os erros-padrão. Portanto, não se afirma significância estatística para as diferenças nesses subgrupos.
+- **Cor ou raça:** não há, nas tabelas finais do Entregável 4 disponibilizadas no projeto, estimativas por cor ou raça. Por esse motivo, essa dimensão não foi incluída no relatório, evitando criar resultados que não foram calculados.
+- **Ano de referência:** os resultados se referem à PNAD Contínua anual de 2024, primeira entrevista, e não devem ser generalizados automaticamente para outros anos.
+
+# Conclusão
+
+A análise da PNAD Contínua anual de 2024 indica diferenças relevantes no rendimento domiciliar segundo o sexo da pessoa responsável, a escolaridade, a faixa etária e a Unidade da Federação. Em todas as comparações por escolaridade e idade apresentadas, os domicílios com responsáveis homens registram rendimento per capita médio superior ao dos domicílios com responsáveis mulheres. A magnitude dessa diferença, contudo, varia entre os grupos, o que mostra a importância de considerar múltiplas características socioeconômicas ao descrever a desigualdade de renda.
+
+A escolaridade apresenta uma associação positiva com o rendimento per capita médio: as faixas de maior escolaridade possuem médias mais elevadas para ambos os grupos. A idade também se relaciona a padrões distintos de rendimento, embora a evolução entre as faixas não seja idêntica para homens e mulheres. No plano territorial, a distância entre as médias estaduais evidencia que o rendimento domiciliar também varia substancialmente entre as Unidades da Federação.
+
+Em conjunto, os resultados reforçam que as diferenças de renda observadas não podem ser resumidas a uma única característica. Sexo da pessoa responsável, escolaridade, idade, localização e composição do domicílio são dimensões que podem estar relacionadas entre si e com as oportunidades econômicas disponíveis. Como o exercício tem caráter descritivo, não é possível determinar a contribuição causal de cada fator nem afirmar que as diferenças persistiriam após controlar simultaneamente por todas as características relevantes.
+
+Conclui-se, portanto, que o objetivo de descrever diferenças de rendimento entre grupos de domicílios foi alcançado. O relatório organiza os resultados calculados nos entregáveis anteriores, apresenta comparações visuais e explicita os limites da interpretação. Uma investigação futura poderá aprofundar essas relações com modelos multivariados e procedimentos de inferência apropriados ao desenho amostral da PNAD Contínua.
+
+# Referências
+
+IBGE. **Pesquisa Nacional por Amostra de Domicílios Contínua: documentação dos microdados e deflacionamento anual por visita**. Rio de Janeiro: Instituto Brasileiro de Geografia e Estatística, 2024. Disponível em: <https://ftp.ibge.gov.br/Trabalho_e_Rendimento/Pesquisa_Nacional_por_Amostra_de_Domicilios_continua/Anual/Microdados/Visita/Documentacao_Geral/PNADcIBGE_Deflator_Anual_Visita.pdf>.
+
+LUMLEY, Thomas. **survey: analysis of complex survey samples**. Documentação do pacote R `survey`. Disponível em: <https://r-survey.r-forge.r-project.org/pkgdown/docs/reference/svyby.html>.
+
+**Fonte dos resultados numéricos:** e-book do projeto *Introdução ao R*, Entregável 4, tabelas 18.1, 20.1, 20.2 e 20.3. Estimativas calculadas com o pacote `survey` a partir da PNAD Contínua anual de 2024, primeira entrevista, com rendimentos deflacionados a preços médios de 2024.

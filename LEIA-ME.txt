@@ -1,0 +1,28 @@
+ENTREGÁVEL 5 — ARQUIVOS FINAIS
+
+CONTEÚDO
+- ENTREGAVEL 5/ENTREGAVEL 5 - Relatorio final.qmd: fonte Quarto, com tabelas, quatro gráficos e conclusão.
+- ENTREGAVEL 5 - Relatorio final.pdf: versão de leitura do relatório, com os mesmos resultados e gráficos.
+- figuras/: arquivos PNG dos quatro gráficos.
+- dados_resultados_entregavel4.csv: valores reproduzidos das tabelas do Entregável 4, usados para montar as figuras.
+
+BASE DOS RESULTADOS
+Os valores numéricos foram conferidos no PDF compilado do e-book enviado, Entregável 4, tabelas 18.1, 20.1, 20.2 e 20.3. As médias foram originalmente estimadas com o pacote survey e o desenho amostral da PNAD Contínua anual de 2024, primeira entrevista. O Entregável 5 organiza os resultados existentes; não afirma ter recalculado os microdados.
+
+COMO INSERIR NO PROJETO
+1. Copie a pasta ENTREGAVEL 5 para a raiz do repositório do projeto.
+2. No arquivo _quarto.yml, substitua a entrada provisória:
+   - "ENTREGAVEL 5/ENTREGAVEL ALGUEM.qmd"
+   por:
+   - "ENTREGAVEL 5/ENTREGAVEL 5 - Relatorio final.qmd"
+3. Instale, no Console do R, os pacotes usados para gerar as tabelas e gráficos:
+   install.packages(c("ggplot2", "dplyr", "tidyr", "knitr", "scales"))
+4. Renderize o arquivo no terminal, a partir da raiz do projeto:
+   quarto render "ENTREGAVEL 5/ENTREGAVEL 5 - Relatorio final.qmd" --to pdf
+5. Para renderizar o livro inteiro, o computador também precisa ter uma instalação LaTeX compatível com xelatex.
+
+OBSERVAÇÃO SOBRE A CONFIGURAÇÃO DO LIVRO
+O _quarto.yml do arquivo compactado também referencia index.qmd, ENTREGAVEL 3/ENTREGAVEL 3bado.qmd e ENTREGAVEL 3/ENTREGAVEL 3mestre.qmd, que não estavam presentes no arquivo enviado. Esses caminhos precisam ser verificados com a equipe antes de renderizar o e-book completo. Não removi essas referências para não apagar capítulos de outros integrantes.
+
+LIMITES
+As tabelas finais do Entregável 4 não trazem estimativas por cor ou raça nem erros-padrão para todos os subgrupos. O relatório declara essas limitações e não inventa resultados ou testes de significância. A versão PDF de leitura foi revisada visualmente; o ambiente desta execução não tinha R/Quarto instalado para executar o .qmd, então a renderização Quarto no Positron ainda deve ser feita no computador do projeto.
